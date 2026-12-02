@@ -1,0 +1,7 @@
+﻿@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    Layout = controller is "Home" or "Account"
+        ? "_PublicLayout"
+        : "_Layout";
+}

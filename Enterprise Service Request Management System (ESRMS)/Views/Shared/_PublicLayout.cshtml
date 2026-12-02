@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · ESRMS</title>
+    <link rel="stylesheet" href="~/css/tailwind.css" asp-append-version="true" />
+</head>
+<body class="min-h-screen bg-[#f4f2ec] font-sans text-slate-800 antialiased">
+    <header class="border-b border-[#e3dfd4] bg-white">
+        <nav class="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-4 sm:px-8" aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index" class="flex min-w-0 items-center gap-3 text-[#14253d]">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#c9a56a]/60 bg-[#14253d] font-display text-xl font-semibold text-[#e1c89f]">E</span>
+                <span class="min-w-0">
+                    <span class="block font-display text-lg font-semibold tracking-wide">ESRMS</span>
+                    <span class="hidden text-[10px] uppercase tracking-[0.2em] text-slate-500 sm:block">Service administration</span>
+                </span>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-5">
+                <a asp-controller="Home" asp-action="Index" class="text-sm font-semibold text-slate-600 transition hover:text-[#14253d]">Home</a>
+                <a asp-controller="Home" asp-action="Privacy" class="hidden text-sm font-semibold text-slate-600 transition hover:text-[#14253d] sm:inline">Privacy</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="rounded-lg border border-[#14253d] px-3 py-2 text-sm font-semibold text-[#14253d] transition hover:bg-[#14253d] hover:text-white">Dashboard</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="rounded-lg bg-[#14253d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#203a5e]">Sign in</a>
+                }
+            </div>
+        </nav>
+    </header>
+
+    <main class="mx-auto min-h-[calc(100vh-9rem)] w-full max-w-7xl px-4 py-8 sm:px-8 sm:py-10">
+        @if (TempData["Success"] is string successMessage)
+        {
+            <div role="status" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">@successMessage</div>
+        }
+        @if (TempData["Error"] is string errorMessage)
+        {
+            <div role="alert" class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">@errorMessage</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="border-t border-[#e3dfd4] bg-white px-5 py-4 text-xs text-slate-500 sm:px-8">
+        <div class="mx-auto flex max-w-7xl flex-col justify-between gap-1 sm:flex-row">
+            <span>ESRMS · Enterprise service request management</span>
+            <span>A dependable record of service delivery</span>
+        </div>
+    </footer>
+</body>
+</html>

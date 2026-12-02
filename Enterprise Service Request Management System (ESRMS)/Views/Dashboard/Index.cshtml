@@ -1,0 +1,96 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+}
+
+<div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">Service desk · Overview</p>
+        <h1 class="mt-2 font-display text-4xl text-[#14253d]">Good day, @Model.GreetingName.</h1>
+        <p class="mt-2 text-sm text-slate-600">Here is the current picture of your service requests.</p>
+    </div>
+    @if (User.HasClaim(Permissions.ClaimType, Permissions.Requests.Create))
+    {
+        <a asp-controller="Requests" asp-action="Create" class="button-primary">＋ Submit a request</a>
+    }
+</div>
+
+<section class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="panel p-5">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Requests in scope</p>
+        <p class="mt-3 font-display text-4xl text-[#14253d]">@Model.TotalRequests</p>
+        <p class="mt-1 text-xs text-slate-500">Visible to your role</p>
+    </article>
+    <article class="panel border-l-4 border-l-amber-500 p-5">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Open</p>
+        <p class="mt-3 font-display text-4xl text-[#14253d]">@Model.OpenRequests</p>
+        <p class="mt-1 text-xs text-slate-500">Awaiting assignment or review</p>
+    </article>
+    <article class="panel border-l-4 border-l-sky-600 p-5">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">In progress</p>
+        <p class="mt-3 font-display text-4xl text-[#14253d]">@Model.InProgressRequests</p>
+        <p class="mt-1 text-xs text-slate-500">Being handled by the service team</p>
+    </article>
+    <article class="panel border-l-4 border-l-emerald-600 p-5">
+        <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Completed</p>
+        <p class="mt-3 font-display text-4xl text-[#14253d]">@Model.CompletedRequests</p>
+        <p class="mt-1 text-xs text-slate-500">Resolved requests</p>
+    </article>
+</section>
+
+<section class="panel mt-8 overflow-hidden">
+    <div class="flex items-center justify-between border-b border-[#e8e4da] px-5 py-4 sm:px-6">
+        <div>
+            <h2 class="font-display text-2xl text-[#14253d]">Recent requests</h2>
+            <p class="mt-1 text-xs text-slate-500">Latest activity within your access scope.</p>
+        </div>
+        <a asp-controller="Requests" asp-action="Index" class="text-sm font-semibold text-[#8a6c3c] hover:text-[#14253d]">View all →</a>
+    </div>
+
+    @if (Model.RecentRequests.Count == 0)
+    {
+        <div class="px-6 py-14 text-center">
+            <p class="font-display text-xl text-[#14253d]">No requests to show yet</p>
+            <p class="mt-2 text-sm text-slate-500">New requests will appear here as they are submitted.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#e8e4da] text-left text-sm">
+                <thead class="bg-[#faf9f6] text-xs uppercase tracking-[0.12em] text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold sm:px-6">Request</th>
+                        <th class="px-5 py-3 font-semibold">Priority</th>
+                        <th class="px-5 py-3 font-semibold">Status</th>
+                        <th class="px-5 py-3 font-semibold">Submitted</th>
+                        <th class="px-5 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#eeeae2]">
+                    @foreach (var request in Model.RecentRequests)
+                    {
+                        var statusClass = request.RequestStatus switch
+                        {
+                            RequestStatus.Open => "bg-amber-50 text-amber-800",
+                            RequestStatus.Assigned => "bg-violet-50 text-violet-800",
+                            RequestStatus.InProgress => "bg-sky-50 text-sky-800",
+                            RequestStatus.Completed => "bg-emerald-50 text-emerald-800",
+                            _ => "bg-slate-100 text-slate-700"
+                        };
+                        <tr class="hover:bg-[#fcfbf8]">
+                            <td class="px-5 py-4 sm:px-6">
+                                <a asp-controller="Requests" asp-action="Details" asp-route-id="@request.Id" class="font-semibold text-[#14253d] hover:underline">@request.Title</a>
+                                <span class="mt-1 block text-xs text-slate-500">Ref. @request.Id.ToString("N")[..8].ToUpperInvariant()</span>
+                            </td>
+                            <td class="px-5 py-4 text-slate-600">@request.RequestPriority</td>
+                            <td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold @statusClass">@request.RequestStatus</span></td>
+                            <td class="px-5 py-4 text-slate-600">@request.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="px-5 py-4 text-right"><a asp-controller="Requests" asp-action="Details" asp-route-id="@request.Id" class="text-sm font-semibold text-[#8a6c3c]">Open</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

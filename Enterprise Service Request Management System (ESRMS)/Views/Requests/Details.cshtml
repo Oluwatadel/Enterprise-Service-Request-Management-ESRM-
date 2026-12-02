@@ -1,0 +1,160 @@
+@model RequestDetailsViewModel
+@{
+    ViewData["Title"] = Model.Request.Title;
+    var request = Model.Request;
+    var statusStyle = request.RequestStatus switch
+    {
+        RequestStatus.Open => "bg-amber-50 text-amber-800",
+        RequestStatus.Assigned => "bg-violet-50 text-violet-800",
+        RequestStatus.InProgress => "bg-sky-50 text-sky-800",
+        RequestStatus.Completed => "bg-emerald-50 text-emerald-800",
+        _ => "bg-slate-100 text-slate-700"
+    };
+}
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+    <a asp-action="Index" class="text-sm font-semibold text-[#8a6c3c] hover:text-[#14253d]">← Back to requests</a>
+    <span class="text-xs text-slate-500">Ref. @(request.Id.ToString("N")[..8].ToUpperInvariant())</span>
+</div>
+
+<section class="mx-auto mt-5 max-w-5xl space-y-6">
+    <article class="panel p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="max-w-3xl">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">@request.RequestCategory?.Name</p>
+                <h1 class="mt-2 font-display text-3xl leading-tight text-[#14253d] sm:text-4xl">@request.Title</h1>
+            </div>
+            <span class="rounded-full px-3 py-1.5 text-xs font-bold @statusStyle">@request.RequestStatus</span>
+        </div>
+        <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-y border-[#e8e4da] py-3 text-xs text-slate-500">
+            <span>Submitted by <strong class="font-semibold text-slate-700">@request.CreatedBy?.FirstName @request.CreatedBy?.LastName</strong></span>
+            <span>@request.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC</span>
+            <span>Priority: <strong class="font-semibold text-slate-700">@request.RequestPriority</strong></span>
+        </div>
+        <div class="mt-6 whitespace-pre-line text-sm leading-7 text-slate-700">@request.Description</div>
+    </article>
+
+    <section class="panel overflow-hidden">
+        <div class="border-b border-[#e8e4da] px-6 py-4">
+            <h2 class="font-display text-2xl text-[#14253d]">Request conversation</h2>
+            <p class="mt-1 text-xs text-slate-500">Comments are part of this request’s record.</p>
+        </div>
+        <div class="space-y-5 p-6">
+            @if (request.Comments.Count == 0)
+            {
+                <p class="py-2 text-sm text-slate-500">No comments have been added yet.</p>
+            }
+            else
+            {
+                @foreach (var comment in request.Comments.OrderBy(comment => comment.CreatedAt))
+                {
+                    <article class="border-l-2 border-[#c9a56a] pl-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-[#14253d]">@comment.CreatedBy?.FirstName @comment.CreatedBy?.LastName</p>
+                            <time class="text-xs text-slate-500">@comment.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC</time>
+                        </div>
+                        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">@comment.Comment</p>
+                    </article>
+                }
+            }
+
+            @if (Model.CanComment && Model.CanAssign)
+            {
+                <div class="border-t border-[#e8e4da] pt-5">
+                    <label asp-for="Assignment.Comment" class="field-label">Optional handoff comment</label>
+                    <textarea asp-for="Assignment.Comment" form="assign-request-form" rows="3" class="field-input" placeholder="Add any context for the assigned officer."></textarea>
+                    <span asp-validation-for="Assignment.Comment" class="mt-1 block text-xs text-rose-700"></span>
+                    <p class="mt-2 text-xs text-slate-500">This comment will be saved with the assignment.</p>
+                </div>
+            }
+            else if (Model.CanComment && Model.CanChangeStatus && Model.StatusChange.StatusOptions.Count > 0)
+            {
+                <div class="border-t border-[#e8e4da] pt-5">
+                    <label asp-for="StatusChange.Comment" class="field-label">Optional progress comment</label>
+                    <textarea asp-for="StatusChange.Comment" form="request-status-form" rows="3" class="field-input" placeholder="Add an update for the requester and the request record."></textarea>
+                    <span asp-validation-for="StatusChange.Comment" class="mt-1 block text-xs text-rose-700"></span>
+                    <p class="mt-2 text-xs text-slate-500">This comment will be saved with the status update.</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        <section class="panel p-5 sm:p-6">
+            <h2 class="font-display text-xl text-[#14253d]">Assignment</h2>
+            @if (request.AssignedTo is not null)
+            {
+                <p class="mt-3 text-sm font-semibold text-slate-800">@request.AssignedTo.FirstName @request.AssignedTo.LastName</p>
+                <p class="mt-1 text-xs text-slate-500">@request.AssignedTo.Email</p>
+            }
+            else
+            {
+                <p class="mt-3 text-sm text-slate-500">This request has not been assigned.</p>
+            }
+
+            @if (Model.CanAssign)
+            {
+                <form id="assign-request-form" asp-action="Assign" asp-route-id="@request.Id" method="post" class="mt-5 border-t border-[#e8e4da] pt-4">
+                    <label asp-for="Assignment.OfficerId" class="field-label"></label>
+                    <select asp-for="Assignment.OfficerId" asp-items="Model.AssignableOfficers" class="field-input">
+                        <option value="">Choose a support officer</option>
+                    </select>
+                    <span asp-validation-for="Assignment.OfficerId" class="mt-1 block text-xs text-rose-700"></span>
+                    <button type="submit" class="button-primary mt-3 w-full">Assign request</button>
+                </form>
+            }
+        </section>
+
+        @if (Model.CanChangeStatus && Model.StatusChange.StatusOptions.Count > 0)
+        {
+            <section class="panel p-5 sm:p-6">
+                <h2 class="font-display text-xl text-[#14253d]">Update status</h2>
+                <form id="request-status-form" asp-action="ChangeStatus" asp-route-id="@request.Id" method="post" class="mt-4 space-y-4">
+                    <div>
+                        <label asp-for="StatusChange.NewStatus" class="field-label">New status</label>
+                        <select asp-for="StatusChange.NewStatus" asp-items="Model.StatusChange.StatusOptions" class="field-input">
+                            <option value="">Choose a status</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label asp-for="StatusChange.Reason" class="field-label">Reason <span class="font-normal text-slate-400">(optional)</span></label>
+                        <textarea asp-for="StatusChange.Reason" rows="2" class="field-input" placeholder="Add a brief note for the record."></textarea>
+                    </div>
+                    <button type="submit" class="button-primary w-full">Save status</button>
+                </form>
+            </section>
+        }
+    </div>
+
+    <section class="panel p-6">
+        <h2 class="font-display text-2xl text-[#14253d]">Status history</h2>
+        <ol class="mt-5 space-y-4">
+            @if (request.StatusHistories.Count == 0)
+            {
+                <li class="text-sm text-slate-500">No status changes have been recorded.</li>
+            }
+            else
+            {
+                @foreach (var history in request.StatusHistories.OrderByDescending(item => item.CreatedAt))
+                {
+                    <li class="relative border-l border-[#d9cfbb] pl-5">
+                        <span class="absolute -left-1.5 top-1 h-3 w-3 rounded-full bg-[#c9a56a]"></span>
+                        <p class="text-sm font-semibold text-[#14253d]">
+                            @(history.PreviousStatus?.ToString() ?? "Created") <span class="text-slate-400">→</span> @history.NewStatus
+                        </p>
+                        <p class="mt-1 text-xs text-slate-500">@history.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC · @history.ChangedBy?.FirstName @history.ChangedBy?.LastName</p>
+                        @if (!string.IsNullOrWhiteSpace(history.Reason))
+                        {
+                            <p class="mt-2 text-sm text-slate-600">@history.Reason</p>
+                        }
+                    </li>
+                }
+            }
+        </ol>
+        <p class="mt-5 border-t border-[#e8e4da] pt-4 text-xs leading-5 text-slate-500">Status changes are recorded with the acting user and time.</p>
+    </section>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

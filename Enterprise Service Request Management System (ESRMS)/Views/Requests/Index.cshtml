@@ -1,0 +1,127 @@
+@model RequestListViewModel
+@{
+    ViewData["Title"] = "Service requests";
+}
+
+<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">Service desk · Register</p>
+        <h1 class="mt-2 font-display text-4xl text-[#14253d]">Service requests</h1>
+        <p class="mt-2 text-sm text-slate-600">Search and review the requests available to your account.</p>
+    </div>
+    @if (User.HasClaim(Permissions.ClaimType, Permissions.Requests.Create))
+    {
+        <a asp-action="Create" class="button-primary">＋ Submit a request</a>
+    }
+</div>
+
+<form method="get" asp-action="Index" class="panel mt-7 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
+    <div class="sm:col-span-2">
+        <label for="searchTerm" class="field-label">Search</label>
+        <input id="searchTerm" name="searchTerm" value="@Model.SearchTerm" class="field-input" placeholder="Title or description" />
+    </div>
+    <div>
+        <label for="status" class="field-label">Status</label>
+        <select id="status" name="status" class="field-input">
+            <option value="">All statuses</option>
+            @foreach (var value in Enum.GetValues<RequestStatus>())
+            {
+                <option value="@value" selected="@(Model.Status == value.ToString())">@value</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="priority" class="field-label">Priority</label>
+        <select id="priority" name="priority" class="field-input">
+            <option value="">All priorities</option>
+            @foreach (var value in Enum.GetValues<RequestPriority>())
+            {
+                <option value="@value" selected="@(Model.Priority == value.ToString())">@value</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="categoryId" class="field-label">Category</label>
+        <select id="categoryId" name="categoryId" class="field-input">
+            <option value="">All categories</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Value" selected="@category.Selected">@category.Text</option>
+            }
+        </select>
+    </div>
+    <div class="flex gap-2 sm:col-span-2 lg:col-span-5 lg:justify-end">
+        <a asp-action="Index" class="button-secondary">Clear</a>
+        <button type="submit" class="button-primary">Apply filters</button>
+    </div>
+</form>
+
+<section class="panel mt-6 overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e8e4da] px-5 py-4 sm:px-6">
+        <h2 class="font-display text-xl text-[#14253d]">Request register</h2>
+        <p class="text-xs text-slate-500">@Model.Page.TotalCount record(s) · Page @Model.Page.PageNumber of @Math.Max(Model.Page.TotalPages, 1)</p>
+    </div>
+    @if (Model.Page.Items.Count == 0)
+    {
+        <div class="px-6 py-14 text-center">
+            <h3 class="font-display text-xl text-[#14253d]">No matching requests</h3>
+            <p class="mt-2 text-sm text-slate-500">Try adjusting the filters or submit a new request.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#e8e4da] text-left text-sm">
+                <thead class="bg-[#faf9f6] text-xs uppercase tracking-[0.12em] text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold sm:px-6">Request</th>
+                        <th class="px-5 py-3 font-semibold">Priority</th>
+                        <th class="px-5 py-3 font-semibold">Status</th>
+                        <th class="px-5 py-3 font-semibold">Submitted</th>
+                        <th class="px-5 py-3"></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#eeeae2]">
+                    @foreach (var request in Model.Page.Items)
+                    {
+                        var badgeClass = request.RequestStatus switch
+                        {
+                            RequestStatus.Open => "bg-amber-50 text-amber-800",
+                            RequestStatus.Assigned => "bg-violet-50 text-violet-800",
+                            RequestStatus.InProgress => "bg-sky-50 text-sky-800",
+                            RequestStatus.Completed => "bg-emerald-50 text-emerald-800",
+                            _ => "bg-slate-100 text-slate-700"
+                        };
+                        <tr class="hover:bg-[#fcfbf8]">
+                            <td class="px-5 py-4 sm:px-6">
+                                <a asp-action="Details" asp-route-id="@request.Id" class="font-semibold text-[#14253d] hover:underline">@request.Title</a>
+                                <span class="mt-1 block text-xs text-slate-500">Ref. @(request.Id.ToString("N")[..8].ToUpperInvariant())</span>
+                            </td>
+                            <td class="px-5 py-4 text-slate-600">@request.RequestPriority</td>
+                            <td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold @badgeClass">@request.RequestStatus</span></td>
+                            <td class="px-5 py-4 text-slate-600">@request.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="px-5 py-4 text-right"><a asp-action="Details" asp-route-id="@request.Id" class="font-semibold text-[#8a6c3c]">Open →</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.Page.TotalPages > 1)
+    {
+        <nav aria-label="Pagination" class="flex items-center justify-between border-t border-[#e8e4da] px-5 py-4 sm:px-6">
+            <span class="text-xs text-slate-500">Showing @Model.Page.Items.Count of @Model.Page.TotalCount</span>
+            <div class="flex gap-2">
+                @if (Model.Page.HasPreviousPage)
+                {
+                    <a asp-action="Index" asp-route-pageNumber="@(Model.Page.PageNumber - 1)" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status" asp-route-priority="@Model.Priority" asp-route-categoryId="@Model.CategoryId" class="button-secondary">Previous</a>
+                }
+                @if (Model.Page.HasNextPage)
+                {
+                    <a asp-action="Index" asp-route-pageNumber="@(Model.Page.PageNumber + 1)" asp-route-searchTerm="@Model.SearchTerm" asp-route-status="@Model.Status" asp-route-priority="@Model.Priority" asp-route-categoryId="@Model.CategoryId" class="button-secondary">Next</a>
+                }
+            </div>
+        </nav>
+    }
+</section>

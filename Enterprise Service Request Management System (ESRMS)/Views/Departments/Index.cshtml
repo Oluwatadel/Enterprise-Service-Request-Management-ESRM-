@@ -1,0 +1,48 @@
+@model DepartmentListViewModel
+@{
+    ViewData["Title"] = "Departments";
+}
+
+<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">Administration · Organisation</p>
+        <h1 class="mt-2 font-display text-4xl text-[#14253d]">Departments</h1>
+        <p class="mt-2 text-sm text-slate-600">Maintain the organisational units used for staff and request visibility.</p>
+    </div>
+    <a asp-action="Create" class="button-primary">＋ Add department</a>
+</div>
+
+<form method="get" asp-action="Index" class="mt-6 flex max-w-xl gap-2">
+    <input name="searchTerm" value="@Model.SearchTerm" class="field-input" placeholder="Search departments" />
+    <button class="button-secondary" type="submit">Search</button>
+</form>
+
+<section class="panel mt-5 overflow-hidden">
+    @if (Model.Page.Items.Count == 0)
+    {
+        <div class="px-6 py-14 text-center">
+            <h2 class="font-display text-xl text-[#14253d]">No departments found</h2>
+            <p class="mt-2 text-sm text-slate-500">Create a department before adding employee accounts.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#e8e4da] text-left text-sm">
+                <thead class="bg-[#faf9f6] text-xs uppercase tracking-[0.12em] text-slate-500">
+                    <tr><th class="px-6 py-3 font-semibold">Department</th><th class="px-5 py-3 font-semibold">Created</th><th class="px-6 py-3"></th></tr>
+                </thead>
+                <tbody class="divide-y divide-[#eeeae2]">
+                    @foreach (var department in Model.Page.Items)
+                    {
+                        <tr>
+                            <td class="px-6 py-4"><p class="font-semibold text-[#14253d]">@department.Name</p><p class="mt-1 text-xs text-slate-500">@department.Description</p></td>
+                            <td class="px-5 py-4 text-slate-600">@department.CreateDate.ToString("dd MMM yyyy")</td>
+                            <td class="px-6 py-4 text-right"><a asp-action="Edit" asp-route-id="@department.Id" class="font-semibold text-[#8a6c3c]">Edit</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

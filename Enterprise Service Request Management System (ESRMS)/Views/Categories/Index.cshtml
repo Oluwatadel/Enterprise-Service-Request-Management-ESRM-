@@ -1,0 +1,52 @@
+@model CategoryListViewModel
+@{
+    ViewData["Title"] = "Request categories";
+}
+
+<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">Administration · Service catalogue</p>
+        <h1 class="mt-2 font-display text-4xl text-[#14253d]">Request categories</h1>
+        <p class="mt-2 text-sm text-slate-600">Maintain the categories people can select when submitting a request.</p>
+    </div>
+    <a asp-action="Create" class="button-primary">＋ Add category</a>
+</div>
+
+<form method="get" asp-action="Index" class="mt-6 flex max-w-xl gap-2">
+    <input name="searchTerm" value="@Model.SearchTerm" class="field-input" placeholder="Search names and descriptions" />
+    <button class="button-secondary" type="submit">Search</button>
+</form>
+
+<section class="panel mt-5 overflow-hidden">
+    @if (Model.Page.Items.Count == 0)
+    {
+        <div class="px-6 py-14 text-center">
+            <h2 class="font-display text-xl text-[#14253d]">No categories found</h2>
+            <p class="mt-2 text-sm text-slate-500">Add a category to make it available on the request form.</p>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-[#e8e4da] text-left text-sm">
+                <thead class="bg-[#faf9f6] text-xs uppercase tracking-[0.12em] text-slate-500">
+                    <tr><th class="px-6 py-3 font-semibold">Category</th><th class="px-5 py-3 font-semibold">State</th><th class="px-5 py-3 font-semibold">Created</th><th class="px-6 py-3"></th></tr>
+                </thead>
+                <tbody class="divide-y divide-[#eeeae2]">
+                    @foreach (var category in Model.Page.Items)
+                    {
+                        <tr>
+                            <td class="px-6 py-4">
+                                <p class="font-semibold text-[#14253d]">@category.Name</p>
+                                <p class="mt-1 max-w-2xl text-xs text-slate-500">@category.Description</p>
+                            </td>
+                            <td class="px-5 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-semibold @(category.IsActive ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-600")">@(category.IsActive ? "Active" : "Inactive")</span></td>
+                            <td class="px-5 py-4 text-slate-600">@category.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td class="px-6 py-4 text-right"><a asp-action="Edit" asp-route-id="@category.Id" class="font-semibold text-[#8a6c3c]">Edit</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

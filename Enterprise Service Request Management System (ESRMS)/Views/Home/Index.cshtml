@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<section class="relative overflow-hidden rounded-3xl bg-[#14253d] px-6 py-12 text-white shadow-xl sm:px-10 sm:py-16 lg:px-16">
+    <div class="absolute -right-20 -top-24 h-80 w-80 rounded-full border border-white/10"></div>
+    <div class="absolute -right-4 -top-8 h-52 w-52 rounded-full border border-[#c9a56a]/25"></div>
+    <div class="relative max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-[#e1c89f]">Enterprise services · Request portal</p>
+        <h1 class="mt-5 font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">A clear path from request to resolution.</h1>
+        <p class="mt-6 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            Submit and follow service requests through a consistent process, with accountable ownership and a record of every decision.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+            <a asp-controller="Account" asp-action="Login" class="inline-flex items-center rounded-lg bg-[#d4b47e] px-5 py-3 text-sm font-bold text-[#14253d] transition hover:bg-[#e1c89f]">Sign in to the portal</a>
+            <a asp-controller="Home" asp-action="Privacy" class="inline-flex items-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">About records and privacy</a>
+        </div>
+    </div>
+</section>
+
+<section class="mt-10 grid gap-5 md:grid-cols-3">
+    <article class="panel p-6">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#8a6c3c]">01 · Submit</p>
+        <h2 class="mt-3 font-display text-2xl text-[#14253d]">Describe the need</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Choose a service category and give the team the details needed to assess your request.</p>
+    </article>
+    <article class="panel p-6">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#8a6c3c]">02 · Track</p>
+        <h2 class="mt-3 font-display text-2xl text-[#14253d]">Follow progress</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Review status changes, comments, and assignment information in one place.</p>
+    </article>
+    <article class="panel p-6">
+        <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#8a6c3c]">03 · Resolve</p>
+        <h2 class="mt-3 font-display text-2xl text-[#14253d]">Keep a reliable record</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600">Each request retains its history so staff and requesters can understand what happened.</p>
+    </article>
+</section>

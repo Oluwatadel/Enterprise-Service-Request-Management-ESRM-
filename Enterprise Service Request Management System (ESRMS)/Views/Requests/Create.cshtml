@@ -1,0 +1,49 @@
+@model RequestCreateViewModel
+@{
+    ViewData["Title"] = "Submit a request";
+}
+
+<div class="mx-auto max-w-3xl">
+    <a asp-action="Index" class="text-sm font-semibold text-[#8a6c3c] hover:text-[#14253d]">← Back to requests</a>
+    <div class="mt-4">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">New service request</p>
+        <h1 class="mt-2 font-display text-4xl text-[#14253d]">Describe what you need.</h1>
+        <p class="mt-2 text-sm text-slate-600">Include enough detail for the service team to understand the request.</p>
+    </div>
+
+    <form asp-action="Create" method="post" class="panel mt-7 space-y-5 p-5 sm:p-8">
+        <div asp-validation-summary="ModelOnly" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"></div>
+        <div>
+            <label asp-for="Title" class="field-label"></label>
+            <input asp-for="Title" class="field-input" placeholder="A short, specific summary" />
+            <span asp-validation-for="Title" class="mt-1 block text-xs text-rose-700"></span>
+        </div>
+        <div>
+            <label asp-for="Description" class="field-label"></label>
+            <textarea asp-for="Description" rows="6" class="field-input" placeholder="Describe the issue, what you need, and any useful context."></textarea>
+            <span asp-validation-for="Description" class="mt-1 block text-xs text-rose-700"></span>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label asp-for="RequestCategoryId" class="field-label"></label>
+                <select asp-for="RequestCategoryId" asp-items="Model.Categories" class="field-input">
+                    <option value="">Choose a category</option>
+                </select>
+                <span asp-validation-for="RequestCategoryId" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+            <div>
+                <label asp-for="Priority" class="field-label"></label>
+                <select asp-for="Priority" asp-items="Html.GetEnumSelectList<RequestPriority>()" class="field-input"></select>
+                <span asp-validation-for="Priority" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+        </div>
+        <div class="flex flex-wrap justify-end gap-3 border-t border-[#e8e4da] pt-5">
+            <a asp-action="Index" class="button-secondary">Cancel</a>
+            <button type="submit" class="button-primary">Submit request</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

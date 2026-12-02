@@ -1,0 +1,54 @@
+@model UserCreateViewModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<div class="mx-auto max-w-3xl">
+    <a asp-action="Index" class="text-sm font-semibold text-[#8a6c3c]">← Back to people</a>
+    <h1 class="mt-4 font-display text-4xl text-[#14253d]">Create an employee account</h1>
+    <p class="mt-2 text-sm text-slate-600">The account will receive the selected role. Share the temporary password securely and ask the employee to change it.</p>
+
+    <form asp-action="Create" method="post" class="panel mt-6 space-y-5 p-6 sm:p-8">
+        <div asp-validation-summary="ModelOnly" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"></div>
+        <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+                <label asp-for="FirstName" class="field-label"></label>
+                <input asp-for="FirstName" class="field-input" />
+                <span asp-validation-for="FirstName" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+            <div>
+                <label asp-for="LastName" class="field-label"></label>
+                <input asp-for="LastName" class="field-input" />
+                <span asp-validation-for="LastName" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+            <div>
+                <label asp-for="Email" class="field-label"></label>
+                <input asp-for="Email" autocomplete="off" class="field-input" />
+                <span asp-validation-for="Email" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+            <div>
+                <label asp-for="DepartmentId" class="field-label"></label>
+                <select asp-for="DepartmentId" asp-items="Model.Departments" class="field-input"><option value="">Choose a department</option></select>
+                <span asp-validation-for="DepartmentId" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+            <div>
+                <label asp-for="RoleName" class="field-label"></label>
+                <select asp-for="RoleName" asp-items="Model.Roles" class="field-input"><option value="">Choose a role</option></select>
+                <span asp-validation-for="RoleName" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+            <div>
+                <label asp-for="TemporaryPassword" class="field-label"></label>
+                <input asp-for="TemporaryPassword" autocomplete="new-password" class="field-input" />
+                <span asp-validation-for="TemporaryPassword" class="mt-1 block text-xs text-rose-700"></span>
+            </div>
+        </div>
+        <div class="flex justify-end gap-3 border-t border-[#e8e4da] pt-5">
+            <a asp-action="Index" class="button-secondary">Cancel</a>
+            <button type="submit" class="button-primary">Create account</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

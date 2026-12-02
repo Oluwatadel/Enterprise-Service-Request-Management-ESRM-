@@ -1,0 +1,37 @@
+# .NET build output
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+
+# Node and generated styles
+**/node_modules/
+
+# IDE files
+**/.vs/
+.vs/
+
+# Local configuration and secrets
+**/appsettings.Development.json
+**/secrets.json
+**/.env
+**/.env.*
+**/*.pfx
+**/*.pem
+**/*.key
+**/*.publishsettings
+**/*.pubxml.user
+
+# Local databases and logs
+**/*.db
+**/*.db-*
+**/*.sqlite
+**/*.sqlite-*
+**/*.log
+
+# Temporary test and container build output
+**/*-test-output/
+**/test-output/
+**/render-docker-check/
+**/render-docker-config/

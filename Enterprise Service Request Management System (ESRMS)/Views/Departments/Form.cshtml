@@ -1,0 +1,34 @@
+@model DepartmentFormViewModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? "Edit department" : "Add department";
+}
+
+<div class="mx-auto max-w-2xl">
+    <a asp-action="Index" class="text-sm font-semibold text-[#8a6c3c]">← Back to departments</a>
+    <h1 class="mt-4 font-display text-4xl text-[#14253d]">@(isEdit ? "Edit department" : "Add department")</h1>
+    <p class="mt-2 text-sm text-slate-600">Departments help organise employee accounts and request visibility.</p>
+
+    <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="panel mt-6 space-y-5 p-6 sm:p-8">
+        <input asp-for="Id" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700"></div>
+        <div>
+            <label asp-for="Name" class="field-label"></label>
+            <input asp-for="Name" class="field-input" />
+            <span asp-validation-for="Name" class="mt-1 block text-xs text-rose-700"></span>
+        </div>
+        <div>
+            <label asp-for="Description" class="field-label"></label>
+            <textarea asp-for="Description" rows="4" class="field-input"></textarea>
+            <span asp-validation-for="Description" class="mt-1 block text-xs text-rose-700"></span>
+        </div>
+        <div class="flex justify-end gap-3 border-t border-[#e8e4da] pt-5">
+            <a asp-action="Index" class="button-secondary">Cancel</a>
+            <button type="submit" class="button-primary">Save department</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

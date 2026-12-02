@@ -1,0 +1,39 @@
+@model RoleListViewModel
+@{
+    ViewData["Title"] = "Roles and permissions";
+}
+
+<div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">Administration · Access control</p>
+        <h1 class="mt-2 font-display text-4xl text-[#14253d]">Roles &amp; permissions</h1>
+        <p class="mt-2 text-sm text-slate-600">Grant each role only the capabilities needed for its work.</p>
+    </div>
+    <a asp-action="Create" class="button-primary">＋ Create role</a>
+</div>
+
+<form method="get" asp-action="Index" class="mt-6 flex max-w-xl gap-2">
+    <input name="searchTerm" value="@Model.SearchTerm" class="field-input" placeholder="Search roles" />
+    <button class="button-secondary" type="submit">Search</button>
+</form>
+
+<section class="panel mt-5 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-[#e8e4da] text-left text-sm">
+            <thead class="bg-[#faf9f6] text-xs uppercase tracking-[0.12em] text-slate-500">
+                <tr><th class="px-6 py-3 font-semibold">Role</th><th class="px-5 py-3 font-semibold">Description</th><th class="px-5 py-3 font-semibold">Created</th><th class="px-6 py-3"></th></tr>
+            </thead>
+            <tbody class="divide-y divide-[#eeeae2]">
+                @foreach (var role in Model.Page.Items)
+                {
+                    <tr>
+                        <td class="px-6 py-4 font-semibold text-[#14253d]">@role.Name</td>
+                        <td class="px-5 py-4 text-slate-600">@role.Description</td>
+                        <td class="px-5 py-4 text-slate-600">@role.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td class="px-6 py-4 text-right"><a asp-action="Edit" asp-route-id="@role.Id" class="font-semibold text-[#8a6c3c]">Manage permissions</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
