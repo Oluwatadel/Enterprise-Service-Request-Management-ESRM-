@@ -2,11 +2,11 @@ FROM node:22-alpine AS tailwind-build
 
 WORKDIR /src
 
-COPY ["Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS)/package.json", "./"]
-COPY ["Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS)/package-lock.json", "./"]
+COPY ["Enterprise Service Request Management System (ESRMS)/package.json", "./"]
+COPY ["Enterprise Service Request Management System (ESRMS)/package-lock.json", "./"]
 RUN npm ci
 
-COPY ["Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS)/", "./"]
+COPY ["Enterprise Service Request Management System (ESRMS)/", "./"]
 RUN npm run css:build
 
 
@@ -14,10 +14,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS publish
 
 WORKDIR /src
 
-COPY ["Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS).csproj", "app/"]
+COPY ["Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS).csproj", "app/"]
 RUN dotnet restore "app/Enterprise Service Request Management System (ESRMS).csproj"
 
-COPY ["Enterprise Service Request Management System (ESRMS)/Enterprise Service Request Management System (ESRMS)/", "app/"]
+COPY ["Enterprise Service Request Management System (ESRMS)/", "app/"]
 COPY --from=tailwind-build /src/wwwroot/css/tailwind.css "app/wwwroot/css/tailwind.css"
 
 WORKDIR /src/app
