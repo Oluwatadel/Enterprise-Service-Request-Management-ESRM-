@@ -1,7 +1,8 @@
 using Enterprise_Service_Request_Management_System__ESRMS_.Exceptions;
-using Enterprise_Service_Request_Management_System__ESRMS_.Models.Entities;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Dto;
+using Enterprise_Service_Request_Management_System__ESRMS_.Models.Entities;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Enum;
+using Enterprise_Service_Request_Management_System__ESRMS_.Models.Paging;
 using Enterprise_Service_Request_Management_System__ESRMS_.Repository.Interfaces;
 using Enterprise_Service_Request_Management_System__ESRMS_.Services.Implementation;
 using Moq;
@@ -10,6 +11,102 @@ namespace Enterprise_Service_Request_Management_System__ESRMS_.Tests.Services;
 
 public sealed class ServiceRequestServiceTests
 {
+    [Fact]
+    public async Task GetMethods_ReturnRequestsOrRaiseNotFound()
+    {
+        var id = Guid.NewGuid();
+        var request = CreateRequest(id);
+        var creatorId = request.CreatedById;
+        var assigneeId = Guid.NewGuid();
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(request);
+        repository.Setup(item => item.GetWithDetailsAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(request);
+        repository.Setup(item => item.GetByCreatorAsync(creatorId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ServiceRequest> { request });
+        repository.Setup(item => item.GetByAssigneeAsync(assigneeId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<ServiceRequest> { request });
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        Assert.Same(request, await service.GetByIdAsync(id));
+        Assert.Same(request, await service.GetWithDetailsAsync(id));
+        Assert.Same(request, Assert.Single(await service.GetByCreatorAsync(creatorId)));
+        Assert.Same(request, Assert.Single(await service.GetByAssigneeAsync(assigneeId)));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.GetByIdAsync(Guid.NewGuid()));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.GetWithDetailsAsync(Guid.NewGuid()));
+    }
+
+    [Fact]
+    public async Task GetPagedAsync_MapsRequestFieldsToDto()
+    {
+        var request = CreateRequest(Guid.NewGuid());
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.GetPagedAsync(It.IsAny<PagedQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PagedResult<ServiceRequest>([request], 2, 5, 6));
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        var page = await service.GetPagedAsync(new PagedQuery { PageNumber = 2, PageSize = 5 });
+
+        var dto = Assert.Single(page.Items);
+        Assert.Equal(request.Id, dto.Id);
+        Assert.Equal(request.Title, dto.Title);
+        Assert.Equal(request.RequestCategoryId, dto.RequestCategoryId);
+        Assert.Equal(request.RequestPriority, dto.RequestPriority);
+        Assert.Equal(2, page.PageNumber);
+        Assert.Equal(6, page.TotalCount);
+    }
+
+    [Fact]
+    public async Task CreateAsync_StoresRequestAndSavesChanges()
+    {
+        var request = CreateRequest(Guid.NewGuid());
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.AddAsync(request, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        repository.Setup(item => item.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        var result = await service.CreateAsync(request);
+
+        Assert.Same(request, result);
+        repository.Verify(item => item.AddAsync(request, It.IsAny<CancellationToken>()), Times.Once);
+        repository.Verify(item => item.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_RejectsMismatchedIdsAndUpdatesMatchingRequest()
+    {
+        var id = Guid.NewGuid();
+        var request = CreateRequest(id);
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(request);
+        repository.Setup(item => item.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        await Assert.ThrowsAsync<DomainException>(() => service.UpdateAsync(Guid.NewGuid(), request));
+        var updated = await service.UpdateAsync(id, request);
+
+        Assert.Same(request, updated);
+        Assert.NotNull(request.UpdatedAt);
+        repository.Verify(item => item.Update(request), Times.Once);
+        repository.Verify(item => item.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_DeletesExistingRequestAndRejectsMissingRequest()
+    {
+        var id = Guid.NewGuid();
+        var request = CreateRequest(id);
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(request);
+        repository.Setup(item => item.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        await service.DeleteAsync(id);
+        await Assert.ThrowsAsync<NotFoundException>(() => service.DeleteAsync(Guid.NewGuid()));
+
+        repository.Verify(item => item.Delete(request), Times.Once);
+        repository.Verify(item => item.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     public async Task AssignAsync_AssignsActiveOfficerAndPersistsRequest()
     {
@@ -167,6 +264,28 @@ public sealed class ServiceRequestServiceTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    public async Task AnalyticsMethods_DelegateToRequestRepository()
+    {
+        var categories = new List<RequestCategoryAnalyticsDto>
+        {
+            new("Network", 4)
+        };
+        var departments = new List<RequestDepartmentAnalyticsDto>
+        {
+            new("Engineering", 3)
+        };
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.GetRequestCountsByCategoryAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(categories);
+        repository.Setup(item => item.GetRequestCountsByRequesterDepartmentAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(departments);
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        Assert.Equal(categories, await service.GetRequestCountsByCategoryAsync());
+        Assert.Equal(departments, await service.GetRequestCountsByRequesterDepartmentAsync());
+    }
+
     private static ApplicationUser CreateUser(Guid id, bool isActive = true) => new(
         "Taylor",
         "Morgan",
@@ -176,6 +295,18 @@ public sealed class ServiceRequestServiceTests
         Id = id,
         IsActive = isActive
     };
+
+    private static ServiceRequest CreateRequest(Guid id)
+    {
+        return new ServiceRequest(
+            "Network access",
+            "Restore access to the staff network.",
+            Guid.NewGuid(),
+            Guid.NewGuid())
+        {
+            Id = id
+        };
+    }
 
     private static ServiceRequestService CreateService(
         Mock<IServiceRequestRepository> repository,

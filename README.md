@@ -28,8 +28,19 @@ ESRMS is an ASP.NET Core MVC application for recording, assigning, and tracking 
 .
 ├── Dockerfile
 ├── .dockerignore
-├── Enterprise Service Request Management System (ESRMS).slnx
+├── ESRMS.sln                    Visual Studio solution (web app + tests)
+├── ESRMS.Tests/                 Separate xUnit test project
+│   ├── ESRMS.Tests.csproj
+│   ├── Authorization/
+│   ├── Controllers/
+│   ├── Domain/
+│   ├── Exceptions/
+│   ├── Paging/
+│   ├── Repositories/
+│   ├── Services/
+│   └── Validation/
 └── Enterprise Service Request Management System (ESRMS)/
+    ├── Enterprise Service Request Management System (ESRMS).csproj
     ├── Authorization/      Permission policies and handlers
     ├── Controllers/        MVC controllers
     ├── Models/             Entities, DTOs, view models, and paging models
@@ -38,9 +49,7 @@ ESRMS is an ASP.NET Core MVC application for recording, assigning, and tracking 
     ├── Services/           Application services and interfaces
     ├── Views/              Razor views
     ├── Styles/             Tailwind CSS input
-    ├── wwwroot/            Static assets and generated CSS
-    └── Enterprise Service Request Management System (ESRMS).Tests/
-        └──                xUnit test project
+    └── wwwroot/            Static assets and generated CSS
 ```
 
 ## Requirements
@@ -114,7 +123,7 @@ Request visibility is separately scoped: requesters, administrators, and the off
 From the repository root, run:
 
 ```powershell
-dotnet test ".\Enterprise Service Request Management System (ESRMS)\Enterprise Service Request Management System (ESRMS).Tests\Enterprise Service Request Management System (ESRMS).Tests.csproj"
+dotnet test .\ESRMS.sln
 ```
 
 The tests cover permission authorization, request domain behavior, paging, request visibility, dashboard analytics, service behavior, and saving assignment comments with the request workflow.
