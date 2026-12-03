@@ -44,6 +44,47 @@ public sealed class ServiceRequestService(
         return new PagedResult<ServiceRequestDto>(items, page.PageNumber, page.PageSize, page.TotalCount);
     }
 
+    public Task<IReadOnlyList<RequestCategoryAnalyticsDto>> GetRequestCountsByCategoryAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return repository.GetRequestCountsByCategoryAsync(cancellationToken);
+    }
+
+    public Task<IReadOnlyList<RequestDepartmentAnalyticsDto>> GetRequestCountsByRequesterDepartmentAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return repository.GetRequestCountsByRequesterDepartmentAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MonthlyRequestAnalyticsDto>> GetMonthlyRequestCountsAsync(
+        int months,
+        CancellationToken cancellationToken = default)
+    {
+        if (months is < 1 or > 60)
+        {
+            throw new ArgumentOutOfRangeException(nameof(months), "The month count must be between 1 and 60.");
+        }
+
+        var currentMonth = DateTime.UtcNow;
+        var toExclusive = new DateTime(currentMonth.Year, currentMonth.Month, 1).AddMonths(1);
+        var fromInclusive = toExclusive.AddMonths(-months);
+        var counts = await repository.GetMonthlyRequestCountsAsync(
+            fromInclusive,
+            toExclusive,
+            cancellationToken);
+        var countsByMonth = counts.ToDictionary(item => item.Month, item => item.RequestCount);
+
+        return Enumerable.Range(0, months)
+            .Select(offset =>
+            {
+                var month = fromInclusive.AddMonths(offset);
+                return new MonthlyRequestAnalyticsDto(
+                    month,
+                    countsByMonth.GetValueOrDefault(month));
+            })
+            .ToList();
+    }
+
     public Task<IReadOnlyList<ServiceRequest>> GetByCreatorAsync(Guid creatorId, CancellationToken cancellationToken = default)
     {
         return repository.GetByCreatorAsync(creatorId, cancellationToken);

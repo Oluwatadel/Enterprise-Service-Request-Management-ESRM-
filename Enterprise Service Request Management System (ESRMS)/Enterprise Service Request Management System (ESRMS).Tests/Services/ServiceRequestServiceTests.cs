@@ -1,5 +1,6 @@
 using Enterprise_Service_Request_Management_System__ESRMS_.Exceptions;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Entities;
+using Enterprise_Service_Request_Management_System__ESRMS_.Models.Dto;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Enum;
 using Enterprise_Service_Request_Management_System__ESRMS_.Repository.Interfaces;
 using Enterprise_Service_Request_Management_System__ESRMS_.Services.Implementation;
@@ -108,6 +109,62 @@ public sealed class ServiceRequestServiceTests
         Assert.Equal(RequestStatus.InProgress, history.NewStatus);
         Assert.Equal("Work has started.", history.Reason);
         Assert.Equal("I am checking the connection.", Assert.Single(result.Comments).Comment);
+    }
+
+    [Fact]
+    public async Task GetMonthlyRequestCountsAsync_IncludesEmptyMonthsInTheRequestedRange()
+    {
+        var currentDate = DateTime.UtcNow;
+        var currentMonth = new DateTime(currentDate.Year, currentDate.Month, 1);
+        var firstMonth = currentMonth.AddMonths(-2);
+        var repository = new Mock<IServiceRequestRepository>();
+        repository.Setup(item => item.GetMonthlyRequestCountsAsync(
+                firstMonth,
+                currentMonth.AddMonths(1),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<MonthlyRequestAnalyticsDto>
+            {
+                new(firstMonth, 3),
+                new(firstMonth.AddMonths(2), 5)
+            });
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        var result = await service.GetMonthlyRequestCountsAsync(3);
+
+        Assert.Collection(
+            result,
+            item =>
+            {
+                Assert.Equal(firstMonth, item.Month);
+                Assert.Equal(3, item.RequestCount);
+            },
+            item =>
+            {
+                Assert.Equal(firstMonth.AddMonths(1), item.Month);
+                Assert.Equal(0, item.RequestCount);
+            },
+            item =>
+            {
+                Assert.Equal(firstMonth.AddMonths(2), item.Month);
+                Assert.Equal(5, item.RequestCount);
+            });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(61)]
+    public async Task GetMonthlyRequestCountsAsync_RejectsUnsupportedMonthRanges(int months)
+    {
+        var repository = new Mock<IServiceRequestRepository>();
+        var service = CreateService(repository, new Mock<IApplicationUserRepository>());
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => service.GetMonthlyRequestCountsAsync(months));
+
+        repository.Verify(item => item.GetMonthlyRequestCountsAsync(
+            It.IsAny<DateTime>(),
+            It.IsAny<DateTime>(),
+            It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private static ApplicationUser CreateUser(Guid id, bool isActive = true) => new(

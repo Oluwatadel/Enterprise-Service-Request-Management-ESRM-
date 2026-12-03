@@ -9,6 +9,11 @@ public interface IServiceRequestService
     Task<ServiceRequest> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<ServiceRequest> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default);
     Task<PagedResult<ServiceRequestDto>> GetPagedAsync(PagedQuery query, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RequestCategoryAnalyticsDto>> GetRequestCountsByCategoryAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<RequestDepartmentAnalyticsDto>> GetRequestCountsByRequesterDepartmentAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MonthlyRequestAnalyticsDto>> GetMonthlyRequestCountsAsync(
+        int months,
+        CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ServiceRequest>> GetByCreatorAsync(Guid creatorId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ServiceRequest>> GetByAssigneeAsync(Guid assigneeId, CancellationToken cancellationToken = default);
     Task<ServiceRequest> CreateAsync(ServiceRequest entity, CancellationToken cancellationToken = default);

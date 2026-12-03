@@ -1,4 +1,5 @@
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Entities;
+using Enterprise_Service_Request_Management_System__ESRMS_.Models.Dto;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Paging;
 using Enterprise_Service_Request_Management_System__ESRMS_.Persistence;
 using Enterprise_Service_Request_Management_System__ESRMS_.Repository.Interfaces;
@@ -26,6 +27,27 @@ public sealed class ApplicationUserRepository(AppDbContext db) : IApplicationUse
             .OrderBy(user => user.LastName)
             .ThenBy(user => user.FirstName)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<DepartmentPeopleAnalyticsDto>> GetPeopleCountsByDepartmentAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var groupedPeople = await db.ApplicationUsers
+            .AsNoTracking()
+            .Where(user => user.IsActive)
+            .GroupBy(user => user.Department.Name)
+            .Select(group => new
+            {
+                DepartmentName = group.Key,
+                PeopleCount = group.Count()
+            })
+            .OrderByDescending(item => item.PeopleCount)
+            .ThenBy(item => item.DepartmentName)
+            .ToListAsync(cancellationToken);
+
+        return groupedPeople
+            .Select(item => new DepartmentPeopleAnalyticsDto(item.DepartmentName, item.PeopleCount))
+            .ToList();
     }
 
     public async Task<PagedResult<ApplicationUser>> GetPagedAsync(PagedQuery query, CancellationToken cancellationToken = default)

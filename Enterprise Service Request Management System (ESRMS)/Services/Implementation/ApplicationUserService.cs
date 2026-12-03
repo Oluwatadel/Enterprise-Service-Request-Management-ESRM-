@@ -43,6 +43,12 @@ public sealed class ApplicationUserService(IApplicationUserRepository repository
         return repository.GetByDepartmentAsync(departmentId, cancellationToken);
     }
 
+    public Task<IReadOnlyList<DepartmentPeopleAnalyticsDto>> GetPeopleCountsByDepartmentAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return repository.GetPeopleCountsByDepartmentAsync(cancellationToken);
+    }
+
     public async Task<ApplicationUser> CreateAsync(ApplicationUser entity, CancellationToken cancellationToken = default)
     {
         await repository.AddAsync(entity, cancellationToken);

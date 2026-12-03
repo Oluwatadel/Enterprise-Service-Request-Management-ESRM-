@@ -1,4 +1,6 @@
 @model DashboardViewModel
+@using System.Globalization
+@using System.Text.Encodings.Web
 @{
     ViewData["Title"] = "Overview";
 }
@@ -37,6 +39,181 @@
         <p class="mt-1 text-xs text-slate-500">Resolved requests</p>
     </article>
 </section>
+
+@if (Model.IsAdministrator)
+{
+    var maxPeople = Model.PeopleByDepartment.Count == 0
+        ? 1
+        : Math.Max(1, Model.PeopleByDepartment.Max(item => item.PeopleCount));
+    var maxCategoryRequests = Model.RequestsByCategory.Count == 0
+        ? 1
+        : Math.Max(1, Model.RequestsByCategory.Max(item => item.RequestCount));
+    var maxDepartmentRequests = Model.RequestsByDepartment.Count == 0
+        ? 1
+        : Math.Max(1, Model.RequestsByDepartment.Max(item => item.RequestCount));
+
+    <section class="mt-10" aria-labelledby="analytics-heading">
+        <div class="mb-5">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6c3c]">Administration</p>
+            <h2 id="analytics-heading" class="mt-2 font-display text-3xl text-[#14253d]">Service desk analytics</h2>
+            <p class="mt-2 text-sm text-slate-600">A view of active staff and request demand across the organisation.</p>
+        </div>
+
+        <div class="grid gap-5 xl:grid-cols-3">
+            <article class="panel p-5 sm:p-6">
+                <div class="mb-5">
+                    <h3 class="font-display text-xl text-[#14253d]">People by department</h3>
+                    <p class="mt-1 text-xs text-slate-500">Active staff accounts in each department.</p>
+                </div>
+                @if (Model.PeopleByDepartment.Count == 0)
+                {
+                    <p class="rounded-lg bg-[#faf9f6] px-4 py-8 text-center text-sm text-slate-500">No active people to chart.</p>
+                }
+                else
+                {
+                    <div class="space-y-4" role="list" aria-label="Active people by department">
+                        @foreach (var item in Model.PeopleByDepartment)
+                        {
+                            var barWidth = (int)Math.Round(item.PeopleCount * 100d / maxPeople);
+                            <div role="listitem">
+                                <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                                    <span class="truncate font-medium text-slate-700">@item.DepartmentName</span>
+                                    <span class="shrink-0 font-semibold tabular-nums text-[#14253d]">@item.PeopleCount</span>
+                                </div>
+                                <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                                    <div class="h-full rounded-full bg-[#8a6c3c]" style="width: @barWidth%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+
+            <article class="panel p-5 sm:p-6">
+                <div class="mb-5">
+                    <h3 class="font-display text-xl text-[#14253d]">Requests by category</h3>
+                    <p class="mt-1 text-xs text-slate-500">All requests, grouped by service category.</p>
+                </div>
+                @if (Model.RequestsByCategory.Count == 0)
+                {
+                    <p class="rounded-lg bg-[#faf9f6] px-4 py-8 text-center text-sm text-slate-500">No requests to chart.</p>
+                }
+                else
+                {
+                    <div class="space-y-4" role="list" aria-label="Requests by category">
+                        @foreach (var item in Model.RequestsByCategory)
+                        {
+                            var barWidth = (int)Math.Round(item.RequestCount * 100d / maxCategoryRequests);
+                            <div role="listitem">
+                                <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                                    <span class="truncate font-medium text-slate-700">@item.CategoryName</span>
+                                    <span class="shrink-0 font-semibold tabular-nums text-[#14253d]">@item.RequestCount</span>
+                                </div>
+                                <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                                    <div class="h-full rounded-full bg-sky-700" style="width: @barWidth%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+
+            <article class="panel p-5 sm:p-6">
+                <div class="mb-5">
+                    <h3 class="font-display text-xl text-[#14253d]">Requests by department</h3>
+                    <p class="mt-1 text-xs text-slate-500">Grouped by the requester's current department.</p>
+                </div>
+                @if (Model.RequestsByDepartment.Count == 0)
+                {
+                    <p class="rounded-lg bg-[#faf9f6] px-4 py-8 text-center text-sm text-slate-500">No requests to chart.</p>
+                }
+                else
+                {
+                    <div class="space-y-4" role="list" aria-label="Requests by requester department">
+                        @foreach (var item in Model.RequestsByDepartment)
+                        {
+                            var barWidth = (int)Math.Round(item.RequestCount * 100d / maxDepartmentRequests);
+                            <div role="listitem">
+                                <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                                    <span class="truncate font-medium text-slate-700">@item.DepartmentName</span>
+                                    <span class="shrink-0 font-semibold tabular-nums text-[#14253d]">@item.RequestCount</span>
+                                </div>
+                                <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                                    <div class="h-full rounded-full bg-emerald-700" style="width: @barWidth%"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </article>
+
+            <article class="panel p-5 sm:p-6 xl:col-span-3">
+                <div class="mb-4">
+                    <h3 class="font-display text-xl text-[#14253d]">Monthly requests</h3>
+                    <p class="mt-1 text-xs text-slate-500">Requests submitted in each of the last 12 months.</p>
+                </div>
+                @if (Model.MonthlyRequests.Count == 0)
+                {
+                    <p class="rounded-lg bg-[#faf9f6] px-4 py-8 text-center text-sm text-slate-500">No monthly request data is available.</p>
+                }
+                else
+                {
+                    var chartLeft = 48d;
+                    var chartRight = 748d;
+                    var chartTop = 18d;
+                    var chartBottom = 232d;
+                    var chartHeight = chartBottom - chartTop;
+                    var chartWidth = chartRight - chartLeft;
+                    var maxMonthlyRequests = Math.Max(1, Model.MonthlyRequests.Max(item => item.RequestCount));
+                    var chartPoints = Model.MonthlyRequests.Select((item, index) =>
+                    {
+                        var x = Model.MonthlyRequests.Count == 1
+                            ? chartLeft + chartWidth / 2
+                            : chartLeft + index * chartWidth / (Model.MonthlyRequests.Count - 1);
+                        var y = chartBottom - item.RequestCount * chartHeight / maxMonthlyRequests;
+                        return (Item: item, X: x, Y: y);
+                    }).ToList();
+                    var points = string.Join(" ", chartPoints.Select(point => string.Format(
+                        CultureInfo.InvariantCulture,
+                        "{0:0.##},{1:0.##}",
+                        point.X,
+                        point.Y)));
+
+                    <div class="overflow-x-auto">
+                        <svg viewBox="0 0 780 280" class="h-auto min-w-[680px] w-full" role="img" aria-labelledby="monthly-chart-title monthly-chart-description">
+                            <title id="monthly-chart-title">Monthly service request volume</title>
+                            <desc id="monthly-chart-description">A line chart showing the number of service requests created in each of the last twelve months.</desc>
+                            @for (var tick = 0; tick <= 4; tick++)
+                            {
+                                var tickValue = (int)Math.Round(maxMonthlyRequests * tick / 4d);
+                                var y = chartBottom - chartHeight * tick / 4d;
+                                <line x1="@chartLeft.ToString(CultureInfo.InvariantCulture)" y1="@y.ToString(CultureInfo.InvariantCulture)" x2="@chartRight.ToString(CultureInfo.InvariantCulture)" y2="@y.ToString(CultureInfo.InvariantCulture)" stroke="#e8e4da" stroke-width="1" />
+                                var tickLabelY = (y + 4).ToString(CultureInfo.InvariantCulture);
+                                @Html.Raw($"<text x=\"38\" y=\"{tickLabelY}\" text-anchor=\"end\" fill=\"#64748b\" font-size=\"11\">{tickValue}</text>")
+                            }
+                            <polyline points="@points" fill="none" stroke="#8a6c3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                            @foreach (var point in chartPoints)
+                            {
+                                var pointX = point.X.ToString(CultureInfo.InvariantCulture);
+                                var monthLabel = HtmlEncoder.Default.Encode(point.Item.Month.ToString("MMM", CultureInfo.InvariantCulture));
+                                <circle cx="@point.X.ToString(CultureInfo.InvariantCulture)" cy="@point.Y.ToString(CultureInfo.InvariantCulture)" r="4" fill="#14253d" stroke="white" stroke-width="2">
+                                    <title>@point.Item.Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture): @point.Item.RequestCount requests</title>
+                                </circle>
+                                @Html.Raw($"<text x=\"{pointX}\" y=\"258\" text-anchor=\"middle\" fill=\"#64748b\" font-size=\"10\">{monthLabel}</text>")
+                            }
+                        </svg>
+                    </div>
+                    <ul class="sr-only">
+                        @foreach (var item in Model.MonthlyRequests)
+                        {
+                            <li>@item.Month.ToString("MMMM yyyy", CultureInfo.InvariantCulture): @item.RequestCount requests</li>
+                        }
+                    </ul>
+                }
+            </article>
+        </div>
+    </section>
+}
 
 <section class="panel mt-8 overflow-hidden">
     <div class="flex items-center justify-between border-b border-[#e8e4da] px-5 py-4 sm:px-6">

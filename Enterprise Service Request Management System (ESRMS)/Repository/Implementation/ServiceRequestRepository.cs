@@ -1,4 +1,5 @@
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Entities;
+using Enterprise_Service_Request_Management_System__ESRMS_.Models.Dto;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Enum;
 using Enterprise_Service_Request_Management_System__ESRMS_.Models.Paging;
 using Enterprise_Service_Request_Management_System__ESRMS_.Persistence;
@@ -122,6 +123,73 @@ public sealed class ServiceRequestRepository(AppDbContext db) : IServiceRequestR
             .ToListAsync(cancellationToken);
 
         return new PagedResult<ServiceRequest>(items, query.PageNumber, query.PageSize, totalCount);
+    }
+
+    public async Task<IReadOnlyList<RequestCategoryAnalyticsDto>> GetRequestCountsByCategoryAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var groupedRequests = await db.ServiceRequests
+            .AsNoTracking()
+            .GroupBy(request => request.RequestCategory == null
+                ? "Uncategorized"
+                : request.RequestCategory.Name)
+            .Select(group => new
+            {
+                CategoryName = group.Key,
+                RequestCount = group.Count()
+            })
+            .OrderByDescending(item => item.RequestCount)
+            .ThenBy(item => item.CategoryName)
+            .ToListAsync(cancellationToken);
+
+        return groupedRequests
+            .Select(item => new RequestCategoryAnalyticsDto(item.CategoryName, item.RequestCount))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<RequestDepartmentAnalyticsDto>> GetRequestCountsByRequesterDepartmentAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var groupedRequests = await db.ServiceRequests
+            .AsNoTracking()
+            .GroupBy(request => request.CreatedBy.Department.Name)
+            .Select(group => new
+            {
+                DepartmentName = group.Key,
+                RequestCount = group.Count()
+            })
+            .OrderByDescending(item => item.RequestCount)
+            .ThenBy(item => item.DepartmentName)
+            .ToListAsync(cancellationToken);
+
+        return groupedRequests
+            .Select(item => new RequestDepartmentAnalyticsDto(item.DepartmentName, item.RequestCount))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<MonthlyRequestAnalyticsDto>> GetMonthlyRequestCountsAsync(
+        DateTime fromInclusive,
+        DateTime toExclusive,
+        CancellationToken cancellationToken = default)
+    {
+        var groupedRequests = await db.ServiceRequests
+            .AsNoTracking()
+            .Where(request => request.CreatedAt >= fromInclusive && request.CreatedAt < toExclusive)
+            .GroupBy(request => new { request.CreatedAt.Year, request.CreatedAt.Month })
+            .Select(group => new
+            {
+                group.Key.Year,
+                group.Key.Month,
+                RequestCount = group.Count()
+            })
+            .ToListAsync(cancellationToken);
+
+        return groupedRequests
+            .Select(item => new MonthlyRequestAnalyticsDto(
+                new DateTime(item.Year, item.Month, 1),
+                item.RequestCount))
+            .OrderBy(item => item.Month)
+            .ToList();
     }
 
     public Task AddAsync(ServiceRequest entity, CancellationToken cancellationToken = default) =>

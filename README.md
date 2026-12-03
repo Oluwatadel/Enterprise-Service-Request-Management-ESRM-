@@ -9,6 +9,7 @@ ESRMS is an ASP.NET Core MVC application for recording, assigning, and tracking 
 - Add optional comments with assignment or status updates; comments are shown in the request conversation.
 - Restrict request visibility to the requester, an administrator, and the assigned officer.
 - Browse requests with paging, filters, and search.
+- View administrator analytics for active people by department, requests by category and requester department, and monthly request volume.
 - Manage users, roles, departments, and request categories according to the signed-in user's permissions.
 - Seed roles and role permissions at startup, and optionally seed the first administrator from configuration.
 - Apply Entity Framework Core migrations automatically at startup.
@@ -113,10 +114,10 @@ Request visibility is separately scoped: requesters, administrators, and the off
 From the repository root, run:
 
 ```powershell
-dotnet test ".\Enterprise Service Request Management System (ESRMS).slnx"
+dotnet test ".\Enterprise Service Request Management System (ESRMS)\Enterprise Service Request Management System (ESRMS).Tests\Enterprise Service Request Management System (ESRMS).Tests.csproj"
 ```
 
-The tests cover permission authorization, request domain behavior, paging, request visibility, service behavior, and saving assignment comments with the request workflow.
+The tests cover permission authorization, request domain behavior, paging, request visibility, dashboard analytics, service behavior, and saving assignment comments with the request workflow.
 
 ## Build and run with Docker
 
